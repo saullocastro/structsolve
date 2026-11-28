@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Static analyses (structsolve.analysis) &#8212; structsolve 0.14.0 documentation</title>
+    <title>Static analyses (structsolve.analysis) &#8212; structsolve 0.15.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=9e420a66"></script>
+    <script src="_static/documentation_options.js?v=ef97403f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -120,7 +120,7 @@
   
   
   
-    <p class="title logo__title">structsolve 0.14.0 documentation</p>
+    <p class="title logo__title">structsolve 0.15.0 documentation</p>
   
 </a></div>
     
@@ -945,22 +945,39 @@ maximum number of corrections of
 each of the three stages of an
 increment, which use this limit
 and
-<code class="docutils literal notranslate"><span class="pre">stabilization_divergence_factor</span></code>
+<code class="docutils literal notranslate"><span class="pre">stabilization_divergence_factor</span></code>,
+or, for the correction,
+<code class="docutils literal notranslate"><span class="pre">stabilization_correction_divergence_factor</span></code>,
 instead of <code class="docutils literal notranslate"><span class="pre">maxNumIter</span></code>,
 <code class="docutils literal notranslate"><span class="pre">too_slow_TOL</span></code> and the delayed
 divergence check, see
-<code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._check_divergence_stabilized()</span></code>.
+<a class="reference internal" href="stabilized_newton_raphson.html#structsolve.newton_raphson._check_divergence_stabilized" title="structsolve.newton_raphson._check_divergence_stabilized"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._check_divergence_stabilized()</span></code></a>.
 Default is <code class="docutils literal notranslate"><span class="pre">25</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stabilization_divergence_factor</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">float</span></code>, with
-<code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code>: a
-stage is stopped when its residual norm
-becomes larger than this factor
-times that of its first
-iteration. Default is <code class="docutils literal notranslate"><span class="pre">1.e3</span></code></p></td>
+<code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code>: the
+plain and the damped iterations
+of an increment are stopped when
+their residual norm becomes
+larger than this factor times
+that of their first iteration.
+Default is <code class="docutils literal notranslate"><span class="pre">1.e3</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stabilization_inc_growth</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stabilization_correction_divergence_factor</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code>: the
+same factor for the correction to
+the undamped equilibrium, which
+starts from the damped state;
+<code class="docutils literal notranslate"><span class="pre">None</span></code> for no divergence check,
+the correction then stops only
+after <code class="docutils literal notranslate"><span class="pre">stabilization_max_iter</span></code>
+corrections or at a residual that
+is not finite. Default is
+<code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stabilization_inc_growth</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">float</span></code>, with
 <code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code>:
 factor of the load increment after
@@ -976,7 +993,7 @@ increments, and
 <a class="reference internal" href="newton_raphson.html#module-structsolve.newton_raphson" title="structsolve.newton_raphson"><code class="xref py py-mod docutils literal notranslate"><span class="pre">newton_raphson</span></code></a> is not
 used. Default is <code class="docutils literal notranslate"><span class="pre">1.5</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stabilization_inc_growth_max_iter</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stabilization_inc_growth_max_iter</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">int</span></code>, see
 <code class="docutils literal notranslate"><span class="pre">stabilization_inc_growth</span></code>.
 Default is <code class="docutils literal notranslate"><span class="pre">6</span></code></p></td>
@@ -1267,7 +1284,9 @@ with the <code class="docutils literal notranslate"><span class="pre">inertia</s
 <code class="docutils literal notranslate"><span class="pre">linear_solver</span></code> attribute <code class="docutils literal notranslate"><span class="pre">'pardiso_lu'</span></code>, which gives
 neither the number of negative eigenvalues nor the sign of the
 determinant, or when <code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code> with a
-<code class="docutils literal notranslate"><span class="pre">stabilization_factor</span></code> that is not a positive finite number.</p>
+<code class="docutils literal notranslate"><span class="pre">stabilization_factor</span></code> that is not a positive finite number
+or other <code class="docutils literal notranslate"><span class="pre">stabilization_*</span></code> options that are not valid, see
+<a class="reference internal" href="stabilized_newton_raphson.html#structsolve.newton_raphson._stabilization_control" title="structsolve.newton_raphson._stabilization_control"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._stabilization_control()</span></code></a>.</p>
 </dd>
 </dl>
 </dd>

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Stabilized Newton-Raphson solver (structsolve.stabilized_newton_raphson) &#8212; structsolve 0.14.0 documentation</title>
+    <title>Stabilized Newton-Raphson solver (structsolve.stabilized_newton_raphson) &#8212; structsolve 0.15.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=9e420a66"></script>
+    <script src="_static/documentation_options.js?v=ef97403f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -120,7 +120,7 @@
   
   
   
-    <p class="title logo__title">structsolve 0.14.0 documentation</p>
+    <p class="title logo__title">structsolve 0.15.0 documentation</p>
   
 </a></div>
     
@@ -719,9 +719,12 @@ again at stage 1. The load increment is multiplied by
 <code class="docutils literal notranslate"><span class="pre">an.stabilization_inc_growth_max_iter</span></code> corrections, also after a
 cut, and is kept after the other states.</p>
 <p>The viscous forces are scaled by <code class="docutils literal notranslate"><span class="pre">an.stabilization_factor</span></code>. Each
-stage stops after <code class="docutils literal notranslate"><span class="pre">an.stabilization_max_iter</span></code> corrections or when its
-residual grows by <code class="docutils literal notranslate"><span class="pre">an.stabilization_divergence_factor</span></code>, see
-<code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._check_divergence_stabilized()</span></code>, instead of the
+stage stops after <code class="docutils literal notranslate"><span class="pre">an.stabilization_max_iter</span></code> corrections or at a
+residual that is not finite; stages 1 and 2 also stop when their
+residual grows by <code class="docutils literal notranslate"><span class="pre">an.stabilization_divergence_factor</span></code>, and stage 3
+when it grows by <code class="docutils literal notranslate"><span class="pre">an.stabilization_correction_divergence_factor</span></code>,
+never with its default <code class="docutils literal notranslate"><span class="pre">None</span></code>, see
+<a class="reference internal" href="#structsolve.newton_raphson._check_divergence_stabilized" title="structsolve.newton_raphson._check_divergence_stabilized"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._check_divergence_stabilized()</span></code></a>, instead of the
 checks of <code class="docutils literal notranslate"><span class="pre">NL_method='NR'</span></code> (<code class="docutils literal notranslate"><span class="pre">an.maxNumIter</span></code>, <code class="docutils literal notranslate"><span class="pre">an.too_slow_TOL</span></code>,
 <code class="docutils literal notranslate"><span class="pre">an.early_divergence</span></code>). All the
 other options of <code class="docutils literal notranslate"><span class="pre">NL_method='NR'</span></code> apply to the three stages: the
@@ -745,7 +748,8 @@ appended to <code class="docutils literal notranslate"><span class="pre">an.incr
 <dd class="field-even"><dl class="simple">
 <dt>ValueError</dt><dd><p>When <code class="docutils literal notranslate"><span class="pre">an.stabilization_factor</span></code> is not a positive finite number,
 when the other <code class="docutils literal notranslate"><span class="pre">an.stabilization_*</span></code> options are not valid, see
-<code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._stabilization_control()</span></code>, when <code class="docutils literal notranslate"><span class="pre">an.final_load_factor</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, or for the invalid
+<a class="reference internal" href="#structsolve.newton_raphson._stabilization_control" title="structsolve.newton_raphson._stabilization_control"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._stabilization_control()</span></code></a>, when
+<code class="docutils literal notranslate"><span class="pre">an.final_load_factor</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, or for the invalid
 options of <a class="reference internal" href="newton_raphson.html#structsolve.newton_raphson._solver_NR" title="structsolve.newton_raphson._solver_NR"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._solver_NR()</span></code></a>.</p>
 </dd>
 </dl>
@@ -798,14 +802,27 @@ is not an equilibrium: its relative residual in <code class="docutils literal no
 measures how far it is from one, and stresses or displacements of such
 a state must not be read as those of an equilibrium.</p>
 <p>Near a mode jump the iterations of each stage may converge slowly, with
-a residual that does not decrease for several iterations. The stages
-therefore stop only after <span class="math notranslate nohighlight">\(N\)</span> = <code class="docutils literal notranslate"><span class="pre">an.stabilization_max_iter</span></code>
-corrections, or at the iteration <span class="math notranslate nohighlight">\(j\)</span> where <span class="math notranslate nohighlight">\(r_j &gt;\)</span> <span class="math notranslate nohighlight">\(f r_1\)</span>, <span class="math notranslate nohighlight">\(f\)</span> =
-<code class="docutils literal notranslate"><span class="pre">an.stabilization_divergence_factor</span></code>, <span class="math notranslate nohighlight">\(r_j\)</span> the residual norm of the
-convergence criterion, without the too-slow check of
-<code class="docutils literal notranslate"><span class="pre">NL_method='NR'</span></code>, which would stop iterations that converge, turn
-stage 1 into a stabilized increment, and stage 3 into a damped-only
-state. With <span class="math notranslate nohighlight">\(\Delta\lambda_n\)</span> the last increment and <span class="math notranslate nohighlight">\(k\)</span> the number of
+a residual that does not decrease for several iterations. With <span class="math notranslate nohighlight">\(r_j\)</span>
+the residual norm of the convergence criterion at the iteration <span class="math notranslate nohighlight">\(j\)</span> of
+a stage, <span class="math notranslate nohighlight">\(r_1\)</span> that of its starting point, stages 1 and 2 therefore
+stop only after <span class="math notranslate nohighlight">\(N\)</span> = <code class="docutils literal notranslate"><span class="pre">an.stabilization_max_iter</span></code> corrections, at a
+residual that is not finite, or at the iteration <span class="math notranslate nohighlight">\(j\)</span> where <span class="math notranslate nohighlight">\(r_j &gt; f
+r_1\)</span>, <span class="math notranslate nohighlight">\(f\)</span> = <code class="docutils literal notranslate"><span class="pre">an.stabilization_divergence_factor</span></code>, without the
+too-slow check of <code class="docutils literal notranslate"><span class="pre">NL_method='NR'</span></code>, which would stop iterations that
+converge and turn stage 1 into a stabilized increment. The divergence
+check stops stage 1 at the increment where the plain iterations would
+jump to an equilibrium far from <span class="math notranslate nohighlight">\(\boldsymbol{c}_n\)</span>, which is then
+reached through the damped state. Stage 3 has, by default, no
+divergence check: from the damped state, where the tangent stiffness
+matrix is nearly singular, its first corrections may increase <span class="math notranslate nohighlight">\(r_j\)</span> by
+several orders of magnitude before it converges, and stopping it would
+accept a damped state, which is not an equilibrium. With <span class="math notranslate nohighlight">\(f_c\)</span> =
+<code class="docutils literal notranslate"><span class="pre">an.stabilization_correction_divergence_factor</span></code>, stage 3 also stops
+when <span class="math notranslate nohighlight">\(r_j &gt; f_c r_1\)</span>. The ratio <span class="math notranslate nohighlight">\(r_j/r_1\)</span> depends on the norm of the
+criterion: the same iterations may exceed <span class="math notranslate nohighlight">\(f\)</span> or <span class="math notranslate nohighlight">\(f_c\)</span> with the scaled
+norm of <code class="docutils literal notranslate"><span class="pre">convergence='crisfield'</span></code> and not with the Euclidean norm of
+<code class="docutils literal notranslate"><span class="pre">convergence='relative'</span></code>, or the opposite.</p>
+<p>With <span class="math notranslate nohighlight">\(\Delta\lambda_n\)</span> the last increment and <span class="math notranslate nohighlight">\(k\)</span> the number of
 corrections of an <code class="docutils literal notranslate"><span class="pre">'undamped'</span></code> increment, the next increment is</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}\Delta\lambda_{n+1} = \begin{cases} \min(g \Delta\lambda_n,
@@ -852,7 +869,7 @@ Structures, Volume 1: Essentials, John Wiley &amp; Sons, Chichester,
 <h2>Stages of an increment<a class="headerlink" href="#stages-of-an-increment" title="Link to this heading">#</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="structsolve.newton_raphson._stabilized_iterations">
-<span class="sig-prename descclassname"><span class="pre">structsolve.newton_raphson.</span></span><span class="sig-name descname"><span class="pre">_stabilized_iterations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">an</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">viscous</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fext</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lbd_dependent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">K0_abs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proj</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">control</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#structsolve.newton_raphson._stabilized_iterations" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">structsolve.newton_raphson.</span></span><span class="sig-name descname"><span class="pre">_stabilized_iterations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">an</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">viscous</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fext</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lbd_dependent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">K0_abs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proj</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">control</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">correction_control</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#structsolve.newton_raphson._stabilized_iterations" title="Link to this definition">#</a></dt>
 <dd><p>Stabilized iterations of a step at which Newton-Raphson failed,
 followed by the correction to the undamped equilibrium</p>
 <p>The equilibrium with the viscous forces <code class="docutils literal notranslate"><span class="pre">viscous*dc</span></code> is solved by
@@ -881,9 +898,13 @@ see <a class="reference internal" href="newton_raphson.html#structsolve.newton_r
 </dd>
 <dt><strong>lbd_dependent, q, w, K0_abs, proj</strong><span class="classifier">optional</span></dt><dd><p>As in <a class="reference internal" href="newton_raphson.html#structsolve.newton_raphson._NR_iterations" title="structsolve.newton_raphson._NR_iterations"><code class="xref py py-func docutils literal notranslate"><span class="pre">_NR_iterations()</span></code></a>.</p>
 </dd>
-<dt><strong>control</strong><span class="classifier">tuple or None, optional</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(max_iter,</span> <span class="pre">divergence_factor)</span></code> of both stages, see
-<code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses
+<dt><strong>control</strong><span class="classifier">tuple or None, optional</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(max_iter,</span> <span class="pre">divergence_factor)</span></code> of the damped iterations and,
+when <code class="docutils literal notranslate"><span class="pre">correction_control</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, of the correction, see
+<a class="reference internal" href="#structsolve.newton_raphson._check_divergence_stabilized" title="structsolve.newton_raphson._check_divergence_stabilized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses
 <a class="reference internal" href="newton_raphson.html#structsolve.newton_raphson._check_divergence" title="structsolve.newton_raphson._check_divergence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence()</span></code></a>.</p>
+</dd>
+<dt><strong>correction_control</strong><span class="classifier">tuple or None, optional</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(max_iter,</span> <span class="pre">divergence_factor)</span></code> of the correction only, see
+<a class="reference internal" href="#structsolve.newton_raphson._stabilization_control" title="structsolve.newton_raphson._stabilization_control"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stabilization_control()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">control</span></code>.</p>
 </dd>
 </dl>
 </dd>
@@ -924,6 +945,109 @@ undamped residual is <span class="math notranslate nohighlight">\(-\boldsymbol{V
 tolerance of the damped iterations: <code class="docutils literal notranslate"><span class="pre">damped_residual</span></code> is the
 relative size of the viscous forces, measured by the convergence
 criterion.</p>
+<p>Near a mode jump the tangent stiffness matrix at the damped state is
+nearly singular, and the first corrections may increase the residual
+by several orders of magnitude before the iterations converge to the
+equilibrium beyond the jump. The correction is therefore controlled by
+<code class="docutils literal notranslate"><span class="pre">correction_control</span></code>, by default without a divergence check, see
+<a class="reference internal" href="#structsolve.newton_raphson._stabilization_control" title="structsolve.newton_raphson._stabilization_control"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stabilization_control()</span></code></a>: stopping it accepts the damped state,
+which is not an equilibrium.</p>
+</dd></dl>
+
+</section>
+<section id="iteration-control-and-increment-growth">
+<h2>Iteration control and increment growth<a class="headerlink" href="#iteration-control-and-increment-growth" title="Link to this heading">#</a></h2>
+<p>The options <code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_max_iter</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_divergence_factor</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_correction_divergence_factor</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_inc_growth</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_inc_growth_max_iter</span></code> are validated by
+<a class="reference internal" href="#structsolve.newton_raphson._stabilization_control" title="structsolve.newton_raphson._stabilization_control"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._stabilization_control()</span></code></a>, and each stage is stopped
+by <a class="reference internal" href="#structsolve.newton_raphson._check_divergence_stabilized" title="structsolve.newton_raphson._check_divergence_stabilized"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton_raphson._check_divergence_stabilized()</span></code></a>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="structsolve.newton_raphson._stabilization_control">
+<span class="sig-prename descclassname"><span class="pre">structsolve.newton_raphson.</span></span><span class="sig-name descname"><span class="pre">_stabilization_control</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">an</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#structsolve.newton_raphson._stabilization_control" title="Link to this definition">#</a></dt>
+<dd><p>The iteration control of the damped and correction stages and the
+increment growth of <code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code>, validated</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>control</strong><span class="classifier">tuple</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(an.stabilization_max_iter,</span> <span class="pre">an.stabilization_divergence_factor)</span></code>,
+see <a class="reference internal" href="#structsolve.newton_raphson._check_divergence_stabilized" title="structsolve.newton_raphson._check_divergence_stabilized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code></a>, the control of the plain
+and of the damped iterations.</p>
+</dd>
+<dt><strong>growth</strong><span class="classifier">tuple</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(an.stabilization_inc_growth,</span>
+<span class="pre">an.stabilization_inc_growth_max_iter)</span></code>.</p>
+</dd>
+<dt><strong>correction_control</strong><span class="classifier">tuple</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(an.stabilization_max_iter,</span> <span class="pre">f_c)</span></code>, the control of the correction
+to the undamped equilibrium, with <span class="math notranslate nohighlight">\(f_c\)</span> =
+<code class="docutils literal notranslate"><span class="pre">an.stabilization_correction_divergence_factor</span></code>, or <span class="math notranslate nohighlight">\(f_c =
+\infty\)</span> when it is <code class="docutils literal notranslate"><span class="pre">None</span></code>, i.e. without a divergence check.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>When <code class="docutils literal notranslate"><span class="pre">stabilization_max_iter</span></code> or
+<code class="docutils literal notranslate"><span class="pre">stabilization_inc_growth_max_iter</span></code> is not a positive integer,
+when <code class="docutils literal notranslate"><span class="pre">stabilization_divergence_factor</span></code> or
+<code class="docutils literal notranslate"><span class="pre">stabilization_inc_growth</span></code> is not a finite number larger than or
+equal to 1, or when <code class="docutils literal notranslate"><span class="pre">stabilization_correction_divergence_factor</span></code>
+is neither <code class="docutils literal notranslate"><span class="pre">None</span></code> nor such a number.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="structsolve.newton_raphson._check_divergence_stabilized">
+<span class="sig-prename descclassname"><span class="pre">structsolve.newton_raphson.</span></span><span class="sig-name descname"><span class="pre">_check_divergence_stabilized</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Rnorm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Rnorms</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iteration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">control</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#structsolve.newton_raphson._check_divergence_stabilized" title="Link to this definition">#</a></dt>
+<dd><p>Check if the iterations of a stage of
+<code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code> must be stopped without convergence</p>
+<p>Used instead of <a class="reference internal" href="newton_raphson.html#structsolve.newton_raphson._check_divergence" title="structsolve.newton_raphson._check_divergence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence()</span></code></a> by the three stages of an
+increment of <code class="docutils literal notranslate"><span class="pre">NL_method='stabilized_NR'</span></code>, see
+<a class="reference internal" href="newton_raphson.html#structsolve.newton_raphson._solver_NR" title="structsolve.newton_raphson._solver_NR"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solver_NR()</span></code></a> and <a class="reference internal" href="#structsolve.newton_raphson._stabilized_iterations" title="structsolve.newton_raphson._stabilized_iterations"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stabilized_iterations()</span></code></a>. The iterations
+are stopped when the residual is not finite, when <code class="docutils literal notranslate"><span class="pre">max_iter</span></code>
+corrections were performed, or when the residual norm is larger than
+<code class="docutils literal notranslate"><span class="pre">divergence_factor</span></code> times the residual norm of the first iteration,
+at any iteration; there is no too-slow check.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>Rnorm</strong><span class="classifier">float</span></dt><dd><p>Norm of the residual at the current iteration, the norm of the
+convergence criterion, see <a class="reference internal" href="newton_raphson.html#structsolve.newton_raphson._check_convergence" title="structsolve.newton_raphson._check_convergence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_convergence()</span></code></a>.</p>
+</dd>
+<dt><strong>Rnorms</strong><span class="classifier">list</span></dt><dd><p>Norms of the residual at the previous iterations of the stage, the
+current norm is appended to it.</p>
+</dd>
+<dt><strong>iteration</strong><span class="classifier">int</span></dt><dd><p>Current iteration, starting at 1.</p>
+</dd>
+<dt><strong>control</strong><span class="classifier">tuple</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(max_iter,</span> <span class="pre">divergence_factor)</span></code>, <code class="docutils literal notranslate"><span class="pre">an.stabilization_max_iter</span></code>
+and <code class="docutils literal notranslate"><span class="pre">an.stabilization_divergence_factor</span></code>, or, for the correction
+to the undamped equilibrium,
+<code class="docutils literal notranslate"><span class="pre">an.stabilization_correction_divergence_factor</span></code>, <span class="math notranslate nohighlight">\(\infty\)</span> when it
+is <code class="docutils literal notranslate"><span class="pre">None</span></code>, see <a class="reference internal" href="#structsolve.newton_raphson._stabilization_control" title="structsolve.newton_raphson._stabilization_control"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stabilization_control()</span></code></a>.</p>
+</dd>
+<dt><strong>silent</strong><span class="classifier">bool, optional</span></dt><dd><p>A boolean to tell whether the log messages should be printed.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>stop</strong><span class="classifier">bool</span></dt><dd><p>Whether the iterations must be stopped.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>With <span class="math notranslate nohighlight">\(r_i\)</span> the residual norm at the iteration <span class="math notranslate nohighlight">\(i\)</span> of the stage, <span class="math notranslate nohighlight">\(r_1\)</span>
+being the residual of its starting point, <span class="math notranslate nohighlight">\(N\)</span> = <code class="docutils literal notranslate"><span class="pre">max_iter</span></code> and <span class="math notranslate nohighlight">\(f\)</span> =
+<code class="docutils literal notranslate"><span class="pre">divergence_factor</span></code>, the iterations are stopped at the iteration <span class="math notranslate nohighlight">\(j\)</span>
+when <span class="math notranslate nohighlight">\(r_j\)</span> is not finite, when <span class="math notranslate nohighlight">\(j &gt; N\)</span>, or when <span class="math notranslate nohighlight">\(r_j &gt; f r_1\)</span>. Unlike
+<a class="reference internal" href="newton_raphson.html#structsolve.newton_raphson._check_divergence" title="structsolve.newton_raphson._check_divergence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence()</span></code></a>, the divergence check is not delayed and no
+iteration is stopped for a residual that stagnates, which happens over
+several iterations before the convergence near a mode jump.</p>
 </dd></dl>
 
 </section>
@@ -979,6 +1103,11 @@ criterion.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structsolve.stabilized_newton_raphson._solver_stabilized_NR"><code class="docutils literal notranslate"><span class="pre">_solver_stabilized_NR()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stages-of-an-increment">Stages of an increment</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#structsolve.newton_raphson._stabilized_iterations"><code class="docutils literal notranslate"><span class="pre">_stabilized_iterations()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#iteration-control-and-increment-growth">Iteration control and increment growth</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#structsolve.newton_raphson._stabilization_control"><code class="docutils literal notranslate"><span class="pre">_stabilization_control()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#structsolve.newton_raphson._check_divergence_stabilized"><code class="docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code></a></li>
 </ul>
 </li>
 </ul>

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Changelog &#8212; structsolve 0.14.0 documentation</title>
+    <title>Changelog &#8212; structsolve 0.15.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=9e420a66"></script>
+    <script src="_static/documentation_options.js?v=ef97403f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -49,7 +49,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -117,7 +117,7 @@
   
   
   
-    <p class="title logo__title">structsolve 0.14.0 documentation</p>
+    <p class="title logo__title">structsolve 0.15.0 documentation</p>
   
 </a></div>
     
@@ -658,6 +658,50 @@
 <p>The changes of each version, from the file <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> of the
 <a class="reference external" href="https://github.com/saullocastro/structsolve/blob/main/CHANGELOG.md">repository</a>:</p>
 <div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span class="gh"># Changelog</span>
+
+<span class="gu">## 0.15.0 (2026-11-28)</span>
+
+<span class="gu">### Changed</span>
+
+<span class="k">-</span><span class="w"> </span><span class="sb">`NL_method='stabilized_NR'`</span>: the correction to the undamped equilibrium
+  (stage 3) is no longer stopped when its residual grows by
+  <span class="sb">`stabilization_divergence_factor`</span>; by default it stops only after
+  <span class="sb">`stabilization_max_iter`</span> corrections or at a residual that is not
+  finite. From the damped state near a mode jump the first corrections
+  may increase the residual by several orders of magnitude before
+  converging; stopping them accepted damped states that are not
+  equilibria, and made the outcome depend on the norm of the convergence
+  criterion. Results change only for increments whose correction was
+  stopped by the factor; <span class="sb">`stabilization_divergence_factor`</span> now applies to
+  stages 1 and 2 only.
+
+<span class="gu">### Added</span>
+
+<span class="k">-</span><span class="w"> </span><span class="sb">`Analysis.stabilization_correction_divergence_factor`</span> (default
+  <span class="sb">`None`</span>, no divergence check of the correction); setting it equal to
+  <span class="sb">`stabilization_divergence_factor`</span> (<span class="sb">`1e3`</span> by default) restores the
+  behaviour of 0.14.0.
+
+<span class="gu">### Documentation</span>
+
+<span class="k">-</span><span class="w"> </span>The <span class="sb">`Notes`</span> of <span class="sb">`stabilized_newton_raphson._solver_stabilized_NR`</span> and of
+  <span class="sb">`newton_raphson._stabilized_iterations`</span>: why the correction has no
+  divergence check, and that the growth of the residual depends on the norm
+  of the convergence criterion; the options table of <span class="sb">`Analysis`</span>; the
+  section on folds and mode jumps in the page on convergence describes the
+  three stages and their iteration control; the API page of the stabilized
+  solver documents <span class="sb">`newton_raphson._stabilization_control`</span> and
+  <span class="sb">`newton_raphson._check_divergence_stabilized`</span>.
+<span class="k">-</span><span class="w"> </span><span class="sb">`notebooks/ex_stabilized_newton_raphson.ipynb`</span> stored with the outputs
+  of the present version.
+
+<span class="gu">### Tests</span>
+
+<span class="k">-</span><span class="w"> </span>New test of the correction on the von Mises truss at 1.05 times its limit
+  load: damped states with the factor <span class="sb">`1e3`</span>, a corrected state and no
+  damped state by default, with the final state of the arc-length method;
+  the control of the correction without a divergence check; the validation
+  of <span class="sb">`stabilization_correction_divergence_factor`</span>.
 
 <span class="gu">## 0.14.0 (2026-11-28)</span>
 

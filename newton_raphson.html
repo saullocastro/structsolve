@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Newton-Raphson solver (structsolve.newton_raphson) &#8212; structsolve 0.14.0 documentation</title>
+    <title>Newton-Raphson solver (structsolve.newton_raphson) &#8212; structsolve 0.15.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=9e420a66"></script>
+    <script src="_static/documentation_options.js?v=ef97403f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -120,7 +120,7 @@
   
   
   
-    <p class="title logo__title">structsolve 0.14.0 documentation</p>
+    <p class="title logo__title">structsolve 0.15.0 documentation</p>
   
 </a></div>
     
@@ -730,8 +730,8 @@ stabilized iterations of <a class="reference internal" href="stabilized_newton_r
 load increment is cut, with the status of every accepted state
 appended to <code class="docutils literal notranslate"><span class="pre">an.stabilization_status</span></code> and
 <code class="docutils literal notranslate"><span class="pre">an.damped_residuals</span></code>; all the iterations then use the control
-of <code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code> and the increment grows as
-given by <code class="xref py py-func docutils literal notranslate"><span class="pre">_stabilization_control()</span></code>. Default is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+of <a class="reference internal" href="stabilized_newton_raphson.html#structsolve.newton_raphson._check_divergence_stabilized" title="structsolve.newton_raphson._check_divergence_stabilized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code></a> and the increment grows as
+given by <a class="reference internal" href="stabilized_newton_raphson.html#structsolve.newton_raphson._stabilization_control" title="structsolve.newton_raphson._stabilization_control"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stabilization_control()</span></code></a>. Default is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
 </dd>
 </dl>
 </dd>
@@ -1032,7 +1032,7 @@ in units of force per unit of each degree of freedom, such that
 <code class="docutils literal notranslate"><span class="pre">None</span></code>, without viscous forces.</p>
 </dd>
 <dt><strong>control</strong><span class="classifier">tuple or None, optional</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">(max_iter,</span> <span class="pre">divergence_factor)</span></code>: the iterations are stopped by
-<code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code> instead of
+<a class="reference internal" href="stabilized_newton_raphson.html#structsolve.newton_raphson._check_divergence_stabilized" title="structsolve.newton_raphson._check_divergence_stabilized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence_stabilized()</span></code></a> instead of
 <a class="reference internal" href="#structsolve.newton_raphson._check_divergence" title="structsolve.newton_raphson._check_divergence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_divergence()</span></code></a>. Default is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd>
 <dt><strong>info</strong><span class="classifier">dict or None, optional</span></dt><dd><p>When given, <code class="docutils literal notranslate"><span class="pre">info['iterations']</span></code> is set to the number of

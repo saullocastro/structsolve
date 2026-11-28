@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Convergence and troubleshooting of non-linear analyses &#8212; structsolve 0.14.0 documentation</title>
+    <title>Convergence and troubleshooting of non-linear analyses &#8212; structsolve 0.15.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=9e420a66"></script>
+    <script src="_static/documentation_options.js?v=ef97403f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -120,7 +120,7 @@
   
   
   
-    <p class="title logo__title">structsolve 0.14.0 documentation</p>
+    <p class="title logo__title">structsolve 0.15.0 documentation</p>
   
 </a></div>
     
@@ -777,11 +777,27 @@ the tolerance of the convergence criteria;</p></li>
 equilibrium, and <code class="docutils literal notranslate"><span class="pre">Analysis.damped_residuals</span></code> gives its relative
 residual, the viscous forces measured by the convergence criterion.</p></li>
 </ul>
-<p>Near a mode jump the iterations may converge slowly, with a residual that
-stagnates for several iterations; the three stages therefore stop only
-after <code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_max_iter</span></code> corrections or when the residual
-grows by <code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_divergence_factor</span></code>, without the
-too-slow check of <code class="docutils literal notranslate"><span class="pre">NL_method</span> <span class="pre">=</span> <span class="pre">'NR'</span></code>, and the load increment grows by
+<p>Each increment is solved in up to three stages: the Newton-Raphson
+iterations from the extrapolated predictor; when they fail, the damped
+iterations; when these converge, the correction, i.e. the Newton-Raphson
+iterations without viscous forces from the damped state. When the damped
+iterations fail the increment is cut; when the correction fails the
+damped state is accepted. Near a mode jump the iterations may converge
+slowly, with a residual that stagnates for several iterations; the three
+stages therefore stop only after <code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_max_iter</span></code>
+corrections or at a residual that is not finite, without the too-slow
+check of <code class="docutils literal notranslate"><span class="pre">NL_method</span> <span class="pre">=</span> <span class="pre">'NR'</span></code>. The plain and the damped iterations also
+stop when their residual grows by
+<code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_divergence_factor</span></code> over that of their first
+iteration. The correction has no such check by default: from the damped
+state, where the tangent stiffness matrix is nearly singular, its first
+iterations may increase the residual by several orders of magnitude
+before converging to the equilibrium beyond the jump, and stopping them
+would accept a state that is not an equilibrium;
+<code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_correction_divergence_factor</span></code> sets a factor for
+it. The growth of the residual is measured in the norm of the convergence
+criterion, so that the same iterations may be stopped with one criterion
+and not with the other. The load increment grows by
 <code class="docutils literal notranslate"><span class="pre">Analysis.stabilization_inc_growth</span></code> only after an increment that the
 plain iterations solved within a few corrections.</p>
 <p>The path is then a sequence of equilibria joined by jumps where the
@@ -946,6 +962,42 @@ point:</p>
     <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">an</span><span class="o">.</span><span class="n">cs</span><span class="p">])</span>
     <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">1.</span>
     <span class="n">q</span> <span class="o">=</span> <span class="n">von_mises_truss</span><span class="p">(</span><span class="n">frac</span><span class="o">=</span><span class="mf">1.3</span><span class="p">)</span>
+    <span class="n">q</span><span class="o">.</span><span class="n">analysis</span><span class="p">(</span><span class="n">NL_method</span><span class="o">=</span><span class="s1">'arc_length_riks'</span><span class="p">,</span> <span class="n">initialInc</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+    <span class="n">q</span><span class="o">.</span><span class="n">an</span><span class="o">.</span><span class="n">static</span><span class="p">(</span><span class="n">NLgeom</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">an</span><span class="o">.</span><span class="n">cs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">q</span><span class="o">.</span><span class="n">an</span><span class="o">.</span><span class="n">cs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The correction from the damped state with and without its divergence
+check:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_correction_without_divergence_check</span><span class="p">(</span><span class="n">capsys</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""On the truss at 1.05 times its limit load, with</span>
+<span class="sd">    ``stabilization_factor=1e-4`` and load increments starting at 0.2, the</span>
+<span class="sd">    residual of the correction from the damped state first grows by more</span>
+<span class="sd">    than ``stabilization_divergence_factor``: with</span>
+<span class="sd">    ``stabilization_correction_divergence_factor=1e3`` the correction is</span>
+<span class="sd">    stopped and damped states are accepted; with its default ``None`` the</span>
+<span class="sd">    correction converges, the state is ``'corrected'``, no state is damped,</span>
+<span class="sd">    and the final state is that of the arc-length method"""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">fc</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1e3</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">von_mises_truss</span><span class="p">(</span><span class="n">frac</span><span class="o">=</span><span class="mf">1.05</span><span class="p">)</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">analysis</span><span class="p">(</span><span class="n">NL_method</span><span class="o">=</span><span class="s1">'stabilized_NR'</span><span class="p">,</span> <span class="n">initialInc</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+                   <span class="n">stabilization_factor</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span>
+                   <span class="n">stabilization_correction_divergence_factor</span><span class="o">=</span><span class="n">fc</span><span class="p">)</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">an</span><span class="o">.</span><span class="n">static</span><span class="p">(</span><span class="n">NLgeom</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">fc</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">capsys</span><span class="o">.</span><span class="n">readouterr</span><span class="p">()</span><span class="o">.</span><span class="n">out</span><span class="p">)</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">log</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="mf">1e3</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="s1">'damped'</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">an</span><span class="o">.</span><span class="n">stabilization_status</span>
+    <span class="k">assert</span> <span class="s1">'since the start of the stage'</span> <span class="ow">in</span> <span class="n">log</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">log</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
+    <span class="n">an</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">an</span>
+    <span class="k">assert</span> <span class="n">an</span><span class="o">.</span><span class="n">increments</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mf">1.</span>
+    <span class="k">assert</span> <span class="s1">'corrected'</span> <span class="ow">in</span> <span class="n">an</span><span class="o">.</span><span class="n">stabilization_status</span>
+    <span class="k">assert</span> <span class="s1">'damped'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">an</span><span class="o">.</span><span class="n">stabilization_status</span>
+    <span class="k">assert</span> <span class="s1">'damped state accepted'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">log</span>
+    <span class="k">for</span> <span class="n">lbd</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">an</span><span class="o">.</span><span class="n">increments</span><span class="p">,</span> <span class="n">an</span><span class="o">.</span><span class="n">cs</span><span class="p">):</span>
+        <span class="k">assert</span> <span class="n">zeta</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">lbd</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-8</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">von_mises_truss</span><span class="p">(</span><span class="n">frac</span><span class="o">=</span><span class="mf">1.05</span><span class="p">)</span>
     <span class="n">q</span><span class="o">.</span><span class="n">analysis</span><span class="p">(</span><span class="n">NL_method</span><span class="o">=</span><span class="s1">'arc_length_riks'</span><span class="p">,</span> <span class="n">initialInc</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
     <span class="n">q</span><span class="o">.</span><span class="n">an</span><span class="o">.</span><span class="n">static</span><span class="p">(</span><span class="n">NLgeom</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">an</span><span class="o">.</span><span class="n">cs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">q</span><span class="o">.</span><span class="n">an</span><span class="o">.</span><span class="n">cs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
