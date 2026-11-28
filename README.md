@@ -47,7 +47,7 @@ collected after each call, so that the WebAssembly heap is not exhausted.
 Citing this library
 ===================
 
-Saullo G. P. Castro (2026). Structural analysis solvers tailored for semi-analytical models (Version 0.14.0). Zenodo. DOI: https://doi.org/10.5281/zenodo.2581212.
+Saullo G. P. Castro (2026). Structural analysis solvers tailored for semi-analytical models (Version 0.15.0). Zenodo. DOI: https://doi.org/10.5281/zenodo.2581212.
 
 
 Documentation
@@ -61,6 +61,10 @@ History
 =======
 
 See [CHANGELOG.md](CHANGELOG.md) for the details of each version.
+
+* version 0.15.0 (2026-11-28)
+    - `NL_method='stabilized_NR'`: the correction of the damped state to the undamped equilibrium has no divergence check by default and stops only after `stabilization_max_iter` corrections or at a residual that is not finite, such that it converges where its residual first grows by orders of magnitude near a mode jump, instead of accepting a damped state; new option `Analysis.stabilization_correction_divergence_factor` (default `None`) for such a check
+    - Notebook `ex_stabilized_newton_raphson` stored with the outputs of the present version; new tests of the correction and of the new option
 
 * version 0.14.0 (2026-11-28)
     - `Analysis.NL_method='stabilized_NR'`: load-controlled Newton-Raphson that passes the increments where the plain iterations fail, e.g. local folds and mode jumps of postbuckled stiffened panels, with viscous forces in the pseudo-time of the load factor (`Analysis.stabilization_factor`) and a correction of the damped state to the undamped equilibrium, each stage with its own iteration control (`Analysis.stabilization_max_iter`, `stabilization_divergence_factor`) and the increment growth of `stabilization_inc_growth`; the status of each accepted state (`'undamped'`, `'corrected'`, or `'damped'`, not an equilibrium) in `Analysis.stabilization_status` and the residual of the damped-only states in `Analysis.damped_residuals`
