@@ -640,7 +640,9 @@ class Analysis(object):
             ``linear_solver`` attribute ``'pardiso_lu'``, which gives
             neither the number of negative eigenvalues nor the sign of the
             determinant, or when ``NL_method='stabilized_NR'`` with a
-            ``stabilization_factor`` that is not a positive finite number.
+            ``stabilization_factor`` that is not a positive finite number
+            or other ``stabilization_*`` options that are not valid, see
+            :func:`.newton_raphson._stabilization_control`.
 
         Notes
         -----

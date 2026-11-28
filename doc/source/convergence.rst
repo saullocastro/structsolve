@@ -137,11 +137,27 @@ forces, which start from it. Each accepted state has a status in
   equilibrium, and ``Analysis.damped_residuals`` gives its relative
   residual, the viscous forces measured by the convergence criterion.
 
-Near a mode jump the iterations may converge slowly, with a residual that
-stagnates for several iterations; the three stages therefore stop only
-after ``Analysis.stabilization_max_iter`` corrections or when the residual
-grows by ``Analysis.stabilization_divergence_factor``, without the
-too-slow check of ``NL_method = 'NR'``, and the load increment grows by
+Each increment is solved in up to three stages: the Newton-Raphson
+iterations from the extrapolated predictor; when they fail, the damped
+iterations; when these converge, the correction, i.e. the Newton-Raphson
+iterations without viscous forces from the damped state. When the damped
+iterations fail the increment is cut; when the correction fails the
+damped state is accepted. Near a mode jump the iterations may converge
+slowly, with a residual that stagnates for several iterations; the three
+stages therefore stop only after ``Analysis.stabilization_max_iter``
+corrections or at a residual that is not finite, without the too-slow
+check of ``NL_method = 'NR'``. The plain and the damped iterations also
+stop when their residual grows by
+``Analysis.stabilization_divergence_factor`` over that of their first
+iteration. The correction has no such check by default: from the damped
+state, where the tangent stiffness matrix is nearly singular, its first
+iterations may increase the residual by several orders of magnitude
+before converging to the equilibrium beyond the jump, and stopping them
+would accept a state that is not an equilibrium;
+``Analysis.stabilization_correction_divergence_factor`` sets a factor for
+it. The growth of the residual is measured in the norm of the convergence
+criterion, so that the same iterations may be stopped with one criterion
+and not with the other. The load increment grows by
 ``Analysis.stabilization_inc_growth`` only after an increment that the
 plain iterations solved within a few corrections.
 
@@ -212,6 +228,12 @@ point:
 
 .. literalinclude:: ../../tests/test_stabilized_newton_raphson.py
     :pyobject: test_passes_limit_point_where_newton_raphson_stops
+
+The correction from the damped state with and without its divergence
+check:
+
+.. literalinclude:: ../../tests/test_stabilized_newton_raphson.py
+    :pyobject: test_correction_without_divergence_check
 
 Both criteria give the same increments and solutions when the forces and
 the displacements of a model are scaled:

@@ -407,7 +407,10 @@ def _check_divergence_stabilized(Rnorm, Rnorms, iteration, control,
         Current iteration, starting at 1.
     control : tuple
         ``(max_iter, divergence_factor)``, ``an.stabilization_max_iter``
-        and ``an.stabilization_divergence_factor``.
+        and ``an.stabilization_divergence_factor``, or, for the correction
+        to the undamped equilibrium,
+        ``an.stabilization_correction_divergence_factor``, `\infty` when it
+        is ``None``, see :func:`._stabilization_control`.
     silent : bool, optional
         A boolean to tell whether the log messages should be printed.
 
@@ -1078,7 +1081,8 @@ def _stabilized_iterations(an, c, dc, total, viscous, fext, silent=False,
     lbd_dependent, q, w, K0_abs, proj : optional
         As in :func:`._NR_iterations`.
     control : tuple or None, optional
-        ``(max_iter, divergence_factor)`` of both stages, see
+        ``(max_iter, divergence_factor)`` of the damped iterations and,
+        when ``correction_control`` is ``None``, of the correction, see
         :func:`._check_divergence_stabilized`; ``None`` uses
         :func:`._check_divergence`.
     correction_control : tuple or None, optional
