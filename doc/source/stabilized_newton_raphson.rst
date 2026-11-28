@@ -14,3 +14,18 @@ Stages of an increment
 ----------------------
 
 .. autofunction:: structsolve.newton_raphson._stabilized_iterations
+
+Iteration control and increment growth
+--------------------------------------
+
+The options ``Analysis.stabilization_max_iter``,
+``Analysis.stabilization_divergence_factor``,
+``Analysis.stabilization_correction_divergence_factor``,
+``Analysis.stabilization_inc_growth`` and
+``Analysis.stabilization_inc_growth_max_iter`` are validated by
+:func:`.newton_raphson._stabilization_control`, and each stage is stopped
+by :func:`.newton_raphson._check_divergence_stabilized`.
+
+.. autofunction:: structsolve.newton_raphson._stabilization_control
+
+.. autofunction:: structsolve.newton_raphson._check_divergence_stabilized

@@ -44,8 +44,11 @@ def _solver_stabilized_NR(an, silent=False):
     cut, and is kept after the other states.
 
     The viscous forces are scaled by ``an.stabilization_factor``. Each
-    stage stops after ``an.stabilization_max_iter`` corrections or when its
-    residual grows by ``an.stabilization_divergence_factor``, see
+    stage stops after ``an.stabilization_max_iter`` corrections or at a
+    residual that is not finite; stages 1 and 2 also stop when their
+    residual grows by ``an.stabilization_divergence_factor``, and stage 3
+    when it grows by ``an.stabilization_correction_divergence_factor``,
+    never with its default ``None``, see
     :func:`.newton_raphson._check_divergence_stabilized`, instead of the
     checks of ``NL_method='NR'`` (``an.maxNumIter``, ``an.too_slow_TOL``,
     ``an.early_divergence``). All the
@@ -70,7 +73,8 @@ def _solver_stabilized_NR(an, silent=False):
     ValueError
         When ``an.stabilization_factor`` is not a positive finite number,
         when the other ``an.stabilization_*`` options are not valid, see
-        :func:`.newton_raphson._stabilization_control`, when ``an.final_load_factor`` is ``None``, or for the invalid
+        :func:`.newton_raphson._stabilization_control`, when
+        ``an.final_load_factor`` is ``None``, or for the invalid
         options of :func:`.newton_raphson._solver_NR`.
 
     Notes
@@ -127,14 +131,28 @@ def _solver_stabilized_NR(an, silent=False):
     a state must not be read as those of an equilibrium.
 
     Near a mode jump the iterations of each stage may converge slowly, with
-    a residual that does not decrease for several iterations. The stages
-    therefore stop only after `N` = ``an.stabilization_max_iter``
-    corrections, or at the iteration `j` where `r_j >` `f r_1`, `f` =
-    ``an.stabilization_divergence_factor``, `r_j` the residual norm of the
-    convergence criterion, without the too-slow check of
-    ``NL_method='NR'``, which would stop iterations that converge, turn
-    stage 1 into a stabilized increment, and stage 3 into a damped-only
-    state. With `\Delta\lambda_n` the last increment and `k` the number of
+    a residual that does not decrease for several iterations. With `r_j`
+    the residual norm of the convergence criterion at the iteration `j` of
+    a stage, `r_1` that of its starting point, stages 1 and 2 therefore
+    stop only after `N` = ``an.stabilization_max_iter`` corrections, at a
+    residual that is not finite, or at the iteration `j` where `r_j > f
+    r_1`, `f` = ``an.stabilization_divergence_factor``, without the
+    too-slow check of ``NL_method='NR'``, which would stop iterations that
+    converge and turn stage 1 into a stabilized increment. The divergence
+    check stops stage 1 at the increment where the plain iterations would
+    jump to an equilibrium far from `\boldsymbol{c}_n`, which is then
+    reached through the damped state. Stage 3 has, by default, no
+    divergence check: from the damped state, where the tangent stiffness
+    matrix is nearly singular, its first corrections may increase `r_j` by
+    several orders of magnitude before it converges, and stopping it would
+    accept a damped state, which is not an equilibrium. With `f_c` =
+    ``an.stabilization_correction_divergence_factor``, stage 3 also stops
+    when `r_j > f_c r_1`. The ratio `r_j/r_1` depends on the norm of the
+    criterion: the same iterations may exceed `f` or `f_c` with the scaled
+    norm of ``convergence='crisfield'`` and not with the Euclidean norm of
+    ``convergence='relative'``, or the opposite.
+
+    With `\Delta\lambda_n` the last increment and `k` the number of
     corrections of an ``'undamped'`` increment, the next increment is
 
     .. math::

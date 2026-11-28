@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.15.0 (2026-11-28)
+
+### Changed
+
+- `NL_method='stabilized_NR'`: the correction to the undamped equilibrium
+  (stage 3) is no longer stopped when its residual grows by
+  `stabilization_divergence_factor`; by default it stops only after
+  `stabilization_max_iter` corrections or at a residual that is not
+  finite. From the damped state near a mode jump the first corrections
+  may increase the residual by several orders of magnitude before
+  converging; stopping them accepted damped states that are not
+  equilibria, and made the outcome depend on the norm of the convergence
+  criterion. Results change only for increments whose correction was
+  stopped by the factor; `stabilization_divergence_factor` now applies to
+  stages 1 and 2 only.
+
+### Added
+
+- `Analysis.stabilization_correction_divergence_factor` (default
+  `None`, no divergence check of the correction); setting it equal to
+  `stabilization_divergence_factor` (`1e3` by default) restores the
+  behaviour of 0.14.0.
+
+### Documentation
+
+- The `Notes` of `stabilized_newton_raphson._solver_stabilized_NR` and of
+  `newton_raphson._stabilized_iterations`: why the correction has no
+  divergence check, and that the growth of the residual depends on the norm
+  of the convergence criterion; the options table of `Analysis`; the
+  section on folds and mode jumps in the page on convergence describes the
+  three stages and their iteration control; the API page of the stabilized
+  solver documents `newton_raphson._stabilization_control` and
+  `newton_raphson._check_divergence_stabilized`.
+- `notebooks/ex_stabilized_newton_raphson.ipynb` stored with the outputs
+  of the present version.
+
+### Tests
+
+- New test of the correction on the von Mises truss at 1.05 times its limit
+  load: damped states with the factor `1e3`, a corrected state and no
+  damped state by default, with the final state of the arc-length method;
+  the control of the correction without a divergence check; the validation
+  of `stabilization_correction_divergence_factor`.
+
 ## 0.14.0 (2026-11-28)
 
 ### Added
