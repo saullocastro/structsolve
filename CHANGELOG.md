@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `NL_method='stabilized_NR'`: the correction to the undamped equilibrium
+  (stage 3) is no longer stopped when its residual grows by
+  `stabilization_divergence_factor`; by default it stops only after
+  `stabilization_max_iter` corrections or at a residual that is not
+  finite. From the damped state near a mode jump the first corrections may
+  increase the residual by 1e3 to 1e5 times before converging; stopping
+  them accepted damped states that are not equilibria, and made the
+  outcome depend on the norm of the convergence criterion. Results change
+  only for increments whose correction was stopped by the factor.
+
+### Added
+
+- `Analysis.stabilization_correction_divergence_factor` (default
+  `None`, no divergence check of the correction); `1e3` restores the
+  previous behaviour.
 ## 0.14.0 (2026-11-28)
 
 ### Added

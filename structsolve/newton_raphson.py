@@ -994,19 +994,26 @@ def _stabilization_control(an):
     -------
     control : tuple
         ``(an.stabilization_max_iter, an.stabilization_divergence_factor)``,
-        see :func:`._check_divergence_stabilized`.
+        see :func:`._check_divergence_stabilized`, the control of the plain
+        and of the damped iterations.
     growth : tuple
         ``(an.stabilization_inc_growth,
         an.stabilization_inc_growth_max_iter)``.
+    correction_control : tuple
+        ``(an.stabilization_max_iter, f_c)``, the control of the correction
+        to the undamped equilibrium, with `f_c` =
+        ``an.stabilization_correction_divergence_factor``, or `f_c =
+        \infty` when it is ``None``, i.e. without a divergence check.
 
     Raises
     ------
     ValueError
         When ``stabilization_max_iter`` or
         ``stabilization_inc_growth_max_iter`` is not a positive integer,
-        or when ``stabilization_divergence_factor`` or
+        when ``stabilization_divergence_factor`` or
         ``stabilization_inc_growth`` is not a finite number larger than or
-        equal to 1.
+        equal to 1, or when ``stabilization_correction_divergence_factor``
+        is neither ``None`` nor such a number.
 
     """
     out = []
@@ -1025,12 +1032,22 @@ def _stabilization_control(an):
             raise ValueError('Analysis.%s must be a finite number larger '
                              'than or equal to 1' % name)
         out.append(float(v))
-    return (out[0], out[2]), (out[3], out[1])
+    name = 'stabilization_correction_divergence_factor'
+    v = getattr(an, name)
+    if v is None:
+        fc = np.inf
+    elif (isinstance(v, bool) or not np.isscalar(v) or not np.isfinite(v)
+            or v < 1):
+        raise ValueError('Analysis.%s must be None or a finite number larger '
+                         'than or equal to 1' % name)
+    else:
+        fc = float(v)
+    return (out[0], out[2]), (out[3], out[1]), (out[0], fc)
 
 
 def _stabilized_iterations(an, c, dc, total, viscous, fext, silent=False,
                            lbd_dependent=False, q=None, w=None, K0_abs=None,
-                           proj=None, control=None):
+                           proj=None, control=None, correction_control=None):
     r"""Stabilized iterations of a step at which Newton-Raphson failed,
     followed by the correction to the undamped equilibrium
 
@@ -1064,6 +1081,9 @@ def _stabilized_iterations(an, c, dc, total, viscous, fext, silent=False,
         ``(max_iter, divergence_factor)`` of both stages, see
         :func:`._check_divergence_stabilized`; ``None`` uses
         :func:`._check_divergence`.
+    correction_control : tuple or None, optional
+        ``(max_iter, divergence_factor)`` of the correction only, see
+        :func:`._stabilization_control`; ``None`` uses ``control``.
 
     Returns
     -------
@@ -1105,6 +1125,14 @@ def _stabilized_iterations(an, c, dc, total, viscous, fext, silent=False,
     relative size of the viscous forces, measured by the convergence
     criterion.
 
+    Near a mode jump the tangent stiffness matrix at the damped state is
+    nearly singular, and the first corrections may increase the residual
+    by several orders of magnitude before the iterations converge to the
+    equilibrium beyond the jump. The correction is therefore controlled by
+    ``correction_control``, by default without a divergence check, see
+    :func:`._stabilization_control`: stopping it accepts the damped state,
+    which is not an equilibrium.
+
     """
     kw = dict(silent=silent, lbd_dependent=lbd_dependent, w=w,
               K0_abs=K0_abs, proj=proj, control=control)
@@ -1118,6 +1146,8 @@ def _stabilized_iterations(an, c, dc, total, viscous, fext, silent=False,
         return False, dc_d, q_d, None, None
     msg('Stabilized iterations converged: correction to the undamped '
         'equilibrium', level=2, silent=silent)
+    if correction_control is not None:
+        kw['control'] = correction_control
     converged, dc_c, q_c = _NR_iterations(an, c, dc_d, total, fext, q=q_d,
                                           **kw)
     if converged:
@@ -1290,7 +1320,8 @@ def _solver_NR(an, silent=False, initialInc=None, stabilized=False):
     control = None
     if stabilized:
         mu = _stabilization_factor(an)
-        control, (growth, growth_max_iter) = _stabilization_control(an)
+        control, (growth, growth_max_iter), correction_control = \
+            _stabilization_control(an)
     inc = min(initialInc, target)
     min_last_inc = max(an.minInc, 1.e-12)
     max_jump = _check_max_inertia_jump(an)
@@ -1361,7 +1392,8 @@ def _solver_NR(an, silent=False, initialInc=None, stabilized=False):
                                        silent=silent,
                                        lbd_dependent=lbd_dependent, q=q,
                                        w=w, K0_abs=K0_abs, proj=proj,
-                                       control=control)
+                                       control=control,
+                                       correction_control=correction_control)
 
         solve_new = None
         if converged and an.inertia:

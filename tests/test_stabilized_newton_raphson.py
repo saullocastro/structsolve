@@ -154,6 +154,40 @@ def test_damped_only_flag_when_correction_prevented(monkeypatch):
         zeta(p, p.an.increments[i], p.an.cs[i]), rel=1e-10)
 
 
+def test_correction_without_divergence_check(capsys):
+    r"""On the truss at 1.05 times its limit load, with
+    ``stabilization_factor=1e-4`` and load increments starting at 0.2, the
+    residual of the correction from the damped state first grows by more
+    than ``stabilization_divergence_factor``: with
+    ``stabilization_correction_divergence_factor=1e3`` the correction is
+    stopped and damped states are accepted; with its default ``None`` the
+    correction converges, the state is ``'corrected'``, no state is damped,
+    and the final state is that of the arc-length method"""
+    out = {}
+    for fc in (1e3, None):
+        p = von_mises_truss(frac=1.05)
+        p.analysis(NL_method='stabilized_NR', initialInc=0.2,
+                   stabilization_factor=1e-4,
+                   stabilization_correction_divergence_factor=fc)
+        p.an.static(NLgeom=True, silent=False)
+        out[fc] = (p, capsys.readouterr().out)
+    p, log = out[1e3]
+    assert 'damped' in p.an.stabilization_status
+    assert 'since the start of the stage' in log
+    p, log = out[None]
+    an = p.an
+    assert an.increments[-1] == 1.
+    assert 'corrected' in an.stabilization_status
+    assert 'damped' not in an.stabilization_status
+    assert 'damped state accepted' not in log
+    for lbd, c in zip(an.increments, an.cs):
+        assert zeta(p, lbd, c) <= 1e-8
+    q = von_mises_truss(frac=1.05)
+    q.analysis(NL_method='arc_length_riks', initialInc=0.05)
+    q.an.static(NLgeom=True, silent=True)
+    np.testing.assert_allclose(an.cs[-1], q.an.cs[-1], rtol=1e-6)
+
+
 def linear_solvers():
     return ['splu', 'dense_lu'] + (['pardiso', 'pardiso_lu']
                                    if pardiso_available() else [])
@@ -312,6 +346,9 @@ def test_stage_iteration_control():
     assert run(stagnating, (10, 1e3)) == 11
     assert run([1., 2., 1001.], (25, 1e3)) == 3
     assert run([1., np.nan], (25, 1e3)) == 2
+    # the control of the correction with its default factor, None
+    assert run([1., 1e10, 1.], (25, np.inf)) is None
+    assert run([1., np.inf], (25, np.inf)) == 2
     an = hardening_springs().analysis()
     Rnorms = []
     stops = [_check_divergence(an, r, Rnorms, i, silent=True)
@@ -324,6 +361,9 @@ def test_stage_iteration_control():
     ('stabilization_inc_growth_max_iter', -1),
     ('stabilization_divergence_factor', 0.5),
     ('stabilization_divergence_factor', np.inf),
+    ('stabilization_correction_divergence_factor', 0.5),
+    ('stabilization_correction_divergence_factor', np.inf),
+    ('stabilization_correction_divergence_factor', True),
     ('stabilization_inc_growth', 0.9), ('stabilization_inc_growth', None)])
 def test_invalid_stabilization_options(name, value):
     """Invalid iteration control or increment growth is a ``ValueError``"""

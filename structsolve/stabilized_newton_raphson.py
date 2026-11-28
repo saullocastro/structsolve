@@ -44,8 +44,11 @@ def _solver_stabilized_NR(an, silent=False):
     cut, and is kept after the other states.
 
     The viscous forces are scaled by ``an.stabilization_factor``. Each
-    stage stops after ``an.stabilization_max_iter`` corrections or when its
-    residual grows by ``an.stabilization_divergence_factor``, see
+    stage stops after ``an.stabilization_max_iter`` corrections or at a
+    residual that is not finite; stages 1 and 2 also stop when their
+    residual grows by ``an.stabilization_divergence_factor``, and stage 3
+    when it grows by ``an.stabilization_correction_divergence_factor``,
+    never with its default ``None``, see
     :func:`.newton_raphson._check_divergence_stabilized`, instead of the
     checks of ``NL_method='NR'`` (``an.maxNumIter``, ``an.too_slow_TOL``,
     ``an.early_divergence``). All the
@@ -134,7 +137,19 @@ def _solver_stabilized_NR(an, silent=False):
     convergence criterion, without the too-slow check of
     ``NL_method='NR'``, which would stop iterations that converge, turn
     stage 1 into a stabilized increment, and stage 3 into a damped-only
-    state. With `\Delta\lambda_n` the last increment and `k` the number of
+    state. The divergence check stops stage 1 at the increment where the
+    plain iterations would jump to an equilibrium far from
+    `\boldsymbol{c}_n`, which is then reached through the damped state.
+    Stage 3 has, by default, no divergence check: from the damped state,
+    where the tangent stiffness matrix is nearly singular, its first
+    corrections may increase `r_j` by several orders of magnitude before it
+    converges, and stopping it would accept a state that is not an
+    equilibrium. With
+    ``an.stabilization_correction_divergence_factor`` `= f_c`, stage 3
+    stops when `r_j > f_c r_1`. The ratio `r_j/r_1` depends on the norm of
+    the criterion: the same iterations may exceed `f` with the scaled norm
+    of ``convergence='crisfield'`` and not with the Euclidean norm of
+    ``convergence='relative'``, or the opposite. With `\Delta\lambda_n` the last increment and `k` the number of
     corrections of an ``'undamped'`` increment, the next increment is
 
     .. math::
