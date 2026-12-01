@@ -545,7 +545,7 @@ def _backward_errors(A, B, lam, u):
     as accurate as the matrices allow.
 
     Measured with SciPy 1.17.1 and Intel MKL 2025.0.0 for the cantilever of
-    49 ``BeamC`` elements of ``pyfe3d`` pre-stressed to 0.9999 of its
+    49 ``BeamC`` elements of ``structfea`` pre-stressed to 0.9999 of its
     buckling load, ``tests/data/beam_cantilever_*.npz``, whose two lowest
     eigenvalues are `\omega_n^2 = 0.0895`: the relative residuals of these
     eigenpairs are `2.5 \cdot 10^{-6}` to `9.1 \cdot 10^{-6}`, larger than

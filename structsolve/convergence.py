@@ -143,7 +143,7 @@ conservative.
 
 Measured on the low sinusoidal arch of Fung and Kaplan [4]_, hinged at both
 ends under a sinusoidal load, `\lambda_1 = 2.2`, modelled with 40 BeamC
-elements of pyfe3d, whose solvers, ``pyfe3d.solver``, implement the same
+elements of structfea, whose solvers, ``structfea.solver``, implement the same
 criteria, traced with both arc-length methods and both criteria, with
 arc-length increments of 0.05 and `\epsilon = 10^{-9}`, and a reference
 load of 1.25 times the upper limit load, reached at the load factor 0.80:
