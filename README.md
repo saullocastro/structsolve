@@ -47,7 +47,7 @@ collected after each call, so that the WebAssembly heap is not exhausted.
 Citing this library
 ===================
 
-Saullo G. P. Castro (2026). Structural analysis solvers tailored for semi-analytical models (Version 0.15.0). Zenodo. DOI: https://doi.org/10.5281/zenodo.2581212.
+Saullo G. P. Castro (2026). Structural analysis solvers tailored for semi-analytical models (Version 0.15.1). Zenodo. DOI: https://doi.org/10.5281/zenodo.2581212.
 
 
 Documentation
@@ -62,7 +62,7 @@ History
 
 See [CHANGELOG.md](CHANGELOG.md) for the details of each version.
 
-* version 0.15.0 (2026-11-28)
+* version 0.15.1 (2026-12-01)
     - `NL_method='stabilized_NR'`: the correction of the damped state to the undamped equilibrium has no divergence check by default and stops only after `stabilization_max_iter` corrections or at a residual that is not finite, such that it converges where its residual first grows by orders of magnitude near a mode jump, instead of accepting a damped state; new option `Analysis.stabilization_correction_divergence_factor` (default `None`) for such a check
     - Notebook `ex_stabilized_newton_raphson` stored with the outputs of the present version; new tests of the correction and of the new option
 
@@ -98,7 +98,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the details of each version.
     - arc-length solvers: a converged step that points back along the path is repeated with half the arc length, instead of being accepted
     - documentation published again: pandoc installed in the documentation workflow
     - `lb` and `freq` no longer reset the registry of the warnings already shown, which made a warning of the caller under the `'default'` action be shown again after each call
-    - The residual is `R = Fint - lbd*Fext`, the convention of `pyfe3d.solver` and `panels`, with `K_T dc = -R` in the Newton-Raphson corrections and `dR/dlbd = -Fext`; the solutions are bitwise identical
+    - The residual is `R = Fint - lbd*Fext`, the convention of `structfea.solver` and `panels`, with `K_T dc = -R` in the Newton-Raphson corrections and `dR/dlbd = -Fext`; the solutions are bitwise identical
     - `structsolve.convergence`: the round-off floor cites Higham (2002), Sec. 3.5, for the componentwise bound of the rounding error of a matrix-vector product
 * version 0.8.0 (2026-10-14)
     - Fewer evaluations and factorizations, same solutions: `dR/dlbd` is evaluated together with the tangent stiffness matrix only, Newton-Raphson reuses the factorization of the tangent while it is not updated, the follower linear static analysis factorizes `K0` once, and `lb` estimates its shift and the inertia of `K` once for all its attempts

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.15.0 (2026-11-28)
+## 0.15.1 (2026-12-01)
 
 ### Changed
 
@@ -25,6 +25,8 @@
 
 ### Documentation
 
+- The mentions of pyfe3d are renamed to structfea, the new name of its
+  package and repository.
 - The `Notes` of `stabilized_newton_raphson._solver_stabilized_NR` and of
   `newton_raphson._stabilized_iterations`: why the correction has no
   divergence check, and that the growth of the residual depends on the norm
@@ -816,7 +818,7 @@
   by the line search. The criterion does not depend on the units of each
   degree of freedom, e.g. translations and rotations, and ignores the
   residual at the constrained degrees of freedom, e.g. support reactions.
-  The same implementation as `pyfe3d.solver`.
+  The same implementation as `structfea.solver`.
 - The default `relTOL` is `1e-9`, instead of `1e-6`. The former check,
   the Euclidean norm over all the degrees of freedom, is kept with
   `Analysis.convergence = 'relative'`; `absTOL` is accepted with both. A
@@ -839,7 +841,7 @@
   is an alternative to `relTOL`; `zeta` is unchanged, and the log of the
   iterations marks those converged at the round-off floor. With
   `relTOL = 1e-9`, the arc-length methods stopped on a low sinusoidal arch
-  of Fung and Kaplan (NACA TN 2840, 1952) of 40 BeamC elements of pyfe3d at
+  of Fung and Kaplan (NACA TN 2840, 1952) of 40 BeamC elements of structfea at
   load factors of 0.026 to 0.032, close to the null load between the limit
   points, where the residual of the large self-equilibrated axial forces
   stagnates at 0.29 to 0.47 times `eps ||(|K_C0| |c|)||_d`, and with 160
@@ -921,7 +923,7 @@
   eigenpairs with an eigenvalue close to zero of a nearly singular `K`,
   e.g. pre-stressed close to buckling, failed the verification of the
   sparse solvers and of the dense fallback, raising a `RuntimeError`
-  unless a larger `check_rtol` was given: for a cantilever of `pyfe3d`
+  unless a larger `check_rtol` was given: for a cantilever of `structfea`
   pre-stressed to 0.9999 of its buckling load, `omega**2 = 0.0895` with
   relative residuals of 2.5e-6 to 9.1e-6 and backward errors of at most
   0.05 times the machine precision. The inaccurate eigenpairs of the
@@ -1001,7 +1003,7 @@
   its Jacobian, `K_T = dR/dc`, the Newton-Raphson corrections solve
   `K_T dc = -R`, and `dR/dlbd = -Fext`; the load vector that
   `calc_fext(inc=1., c=c)` or `calc_fext(inc=1., c=c, lbd=lbd)` returns,
-  unchanged, is `-dR/dlbd`. The same convention as `pyfe3d.solver` and
+  unchanged, is `-dR/dlbd`. The same convention as `structfea.solver` and
   `panels`. Each changed operation is the exact negation of the former one:
   `fint - fext` instead of `fext - fint` in
   `Analysis._linear_static_follower`, `newton_raphson._NR_iterations`
@@ -1032,8 +1034,8 @@
 
 ### Tests
 
-- The partial derivatives of the Ritz models of the tests are named with an underscore introducing the derivative: `vecfxi`, `vecfxixi` of `tests/ritz.py` become `vecf_xi`, `vecf_xixi`; in `tests/test_linear_buckling.py` and `tests/test_static_deflection.py`, `Swx`, `Swy`, `Swxx`, `Swyy`, `Swxy` become `Sw_x`, `Sw_y`, `Sw_xx`, `Sw_yy`, `Sw_xy`, `Sphixx`, `Sphixy`, `Sphiyx`, `Sphiyy` become `Sphix_x`, `Sphix_y`, `Sphiy_x`, `Sphiy_y`, the functions at `xi` and `eta`, `P_xi` and `P_eta`, become `Pxi` and `Peta`, and their derivatives `Px_xi`, `Pxx_xi`, `Px_eta`, ... become `Pxi_xi`, `Pxi_xixi`, `Peta_eta`, ...; the quadrature weights `wxi` and `weta` keep their names. The same names as in the copies of these models in the tests of pyfe3d.
-- `tests/test_arc_length_fung_kaplan.py`: both arc-length methods, with both convergence criteria, on the modal model of a low sinusoidal arch under a sinusoidal load of Fung and Kaplan (NACA TN 2840, 1952), harmonics 1 and 2: the symmetric path, their Eq. (23), through both limit points, whose loads are those of their Eq. (25) within a tolerance given by the step size, the two null loads and the bifurcation point of their Eq. (31), before the limit point only when `lambda_1**2 > 5.5`, also at the default step sizes and `relTOL = 1e-9`; and the asymmetric path of an imperfect arch, whose extreme loads are those of their Eq. (15). The same arch with 40 BeamC elements is a test of `pyfe3d.solver`, `tests/test_solver_arc_length_fung_kaplan.py` of pyfe3d, whose arc-length methods reach the load factor 1.0 at the default tolerances only with the round-off floor of the convergence criteria, see above.
+- The partial derivatives of the Ritz models of the tests are named with an underscore introducing the derivative: `vecfxi`, `vecfxixi` of `tests/ritz.py` become `vecf_xi`, `vecf_xixi`; in `tests/test_linear_buckling.py` and `tests/test_static_deflection.py`, `Swx`, `Swy`, `Swxx`, `Swyy`, `Swxy` become `Sw_x`, `Sw_y`, `Sw_xx`, `Sw_yy`, `Sw_xy`, `Sphixx`, `Sphixy`, `Sphiyx`, `Sphiyy` become `Sphix_x`, `Sphix_y`, `Sphiy_x`, `Sphiy_y`, the functions at `xi` and `eta`, `P_xi` and `P_eta`, become `Pxi` and `Peta`, and their derivatives `Px_xi`, `Pxx_xi`, `Px_eta`, ... become `Pxi_xi`, `Pxi_xixi`, `Peta_eta`, ...; the quadrature weights `wxi` and `weta` keep their names. The same names as in the copies of these models in the tests of structfea.
+- `tests/test_arc_length_fung_kaplan.py`: both arc-length methods, with both convergence criteria, on the modal model of a low sinusoidal arch under a sinusoidal load of Fung and Kaplan (NACA TN 2840, 1952), harmonics 1 and 2: the symmetric path, their Eq. (23), through both limit points, whose loads are those of their Eq. (25) within a tolerance given by the step size, the two null loads and the bifurcation point of their Eq. (31), before the limit point only when `lambda_1**2 > 5.5`, also at the default step sizes and `relTOL = 1e-9`; and the asymmetric path of an imperfect arch, whose extreme loads are those of their Eq. (15). The same arch with 40 BeamC elements is a test of `structfea.solver`, `tests/test_solver_arc_length_fung_kaplan.py` of structfea, whose arc-length methods reach the load factor 1.0 at the default tolerances only with the round-off floor of the convergence criteria, see above.
 
 ## 0.8.0 (2026-10-14)
 

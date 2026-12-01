@@ -367,11 +367,11 @@ def test_freq_rigid_body_mode_penalty(symmetric):
 
 
 def beam_cantilever():
-    """Cantilever of pyfe3d, saved in tests/data: 49 ``BeamC`` elements of
+    """Cantilever of structfea, saved in tests/data: 49 ``BeamC`` elements of
     a steel beam of length 3 m with a 0.05 x 0.05 m square cross-section,
     clamped at one end, ``K`` and ``M`` (consistent, ``mtype=0``) of the
     free dofs, and ``KG`` of a unit axial compression at the tip, as in
-    pyfe3d's tests/test_beamc_natural_freq_cantilever_pre_stress.py"""
+    structfea's tests/test_beamc_natural_freq_cantilever_pre_stress.py"""
     import os
     from scipy.sparse import load_npz
 
