@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Changelog &#8212; structsolve 0.15.0 documentation</title>
+    <title>Changelog &#8212; structsolve 0.15.1 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=ef97403f"></script>
+    <script src="_static/documentation_options.js?v=4befc426"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -49,7 +49,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.15.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -117,7 +117,7 @@
   
   
   
-    <p class="title logo__title">structsolve 0.15.0 documentation</p>
+    <p class="title logo__title">structsolve 0.15.1 documentation</p>
   
 </a></div>
     
@@ -659,7 +659,7 @@
 <a class="reference external" href="https://github.com/saullocastro/structsolve/blob/main/CHANGELOG.md">repository</a>:</p>
 <div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span class="gh"># Changelog</span>
 
-<span class="gu">## 0.15.0 (2026-11-28)</span>
+<span class="gu">## 0.15.1 (2026-12-01)</span>
 
 <span class="gu">### Changed</span>
 
@@ -684,6 +684,8 @@
 
 <span class="gu">### Documentation</span>
 
+<span class="k">-</span><span class="w"> </span>The mentions of pyfe3d are renamed to structfea, the new name of its
+  package and repository.
 <span class="k">-</span><span class="w"> </span>The <span class="sb">`Notes`</span> of <span class="sb">`stabilized_newton_raphson._solver_stabilized_NR`</span> and of
   <span class="sb">`newton_raphson._stabilized_iterations`</span>: why the correction has no
   divergence check, and that the growth of the residual depends on the norm
@@ -1475,7 +1477,7 @@
   by the line search. The criterion does not depend on the units of each
   degree of freedom, e.g. translations and rotations, and ignores the
   residual at the constrained degrees of freedom, e.g. support reactions.
-  The same implementation as <span class="sb">`pyfe3d.solver`</span>.
+  The same implementation as <span class="sb">`structfea.solver`</span>.
 <span class="k">-</span><span class="w"> </span>The default <span class="sb">`relTOL`</span> is <span class="sb">`1e-9`</span>, instead of <span class="sb">`1e-6`</span>. The former check,
   the Euclidean norm over all the degrees of freedom, is kept with
   <span class="sb">`Analysis.convergence = 'relative'`</span>; <span class="sb">`absTOL`</span> is accepted with both. A
@@ -1498,7 +1500,7 @@
   is an alternative to <span class="sb">`relTOL`</span>; <span class="sb">`zeta`</span> is unchanged, and the log of the
   iterations marks those converged at the round-off floor. With
   <span class="sb">`relTOL = 1e-9`</span>, the arc-length methods stopped on a low sinusoidal arch
-  of Fung and Kaplan (NACA TN 2840, 1952) of 40 BeamC elements of pyfe3d at
+  of Fung and Kaplan (NACA TN 2840, 1952) of 40 BeamC elements of structfea at
   load factors of 0.026 to 0.032, close to the null load between the limit
   points, where the residual of the large self-equilibrated axial forces
   stagnates at 0.29 to 0.47 times <span class="sb">`eps ||(|K_C0| |c|)||_d`</span>, and with 160
@@ -1580,7 +1582,7 @@
   eigenpairs with an eigenvalue close to zero of a nearly singular <span class="sb">`K`</span>,
   e.g. pre-stressed close to buckling, failed the verification of the
   sparse solvers and of the dense fallback, raising a <span class="sb">`RuntimeError`</span>
-  unless a larger <span class="sb">`check_rtol`</span> was given: for a cantilever of <span class="sb">`pyfe3d`</span>
+  unless a larger <span class="sb">`check_rtol`</span> was given: for a cantilever of <span class="sb">`structfea`</span>
   pre-stressed to 0.9999 of its buckling load, <span class="sb">`omega**2 = 0.0895`</span> with
   relative residuals of 2.5e-6 to 9.1e-6 and backward errors of at most
   0.05 times the machine precision. The inaccurate eigenpairs of the
@@ -1660,7 +1662,7 @@
   its Jacobian, <span class="sb">`K_T = dR/dc`</span>, the Newton-Raphson corrections solve
   <span class="sb">`K_T dc = -R`</span>, and <span class="sb">`dR/dlbd = -Fext`</span>; the load vector that
   <span class="sb">`calc_fext(inc=1., c=c)`</span> or <span class="sb">`calc_fext(inc=1., c=c, lbd=lbd)`</span> returns,
-  unchanged, is <span class="sb">`-dR/dlbd`</span>. The same convention as <span class="sb">`pyfe3d.solver`</span> and
+  unchanged, is <span class="sb">`-dR/dlbd`</span>. The same convention as <span class="sb">`structfea.solver`</span> and
   <span class="sb">`panels`</span>. Each changed operation is the exact negation of the former one:
   <span class="sb">`fint - fext`</span> instead of <span class="sb">`fext - fint`</span> in
   <span class="sb">`Analysis._linear_static_follower`</span>, <span class="sb">`newton_raphson._NR_iterations`</span>
@@ -1691,8 +1693,8 @@
 
 <span class="gu">### Tests</span>
 
-<span class="k">-</span><span class="w"> </span>The partial derivatives of the Ritz models of the tests are named with an underscore introducing the derivative: <span class="sb">`vecfxi`</span>, <span class="sb">`vecfxixi`</span> of <span class="sb">`tests/ritz.py`</span> become <span class="sb">`vecf_xi`</span>, <span class="sb">`vecf_xixi`</span>; in <span class="sb">`tests/test_linear_buckling.py`</span> and <span class="sb">`tests/test_static_deflection.py`</span>, <span class="sb">`Swx`</span>, <span class="sb">`Swy`</span>, <span class="sb">`Swxx`</span>, <span class="sb">`Swyy`</span>, <span class="sb">`Swxy`</span> become <span class="sb">`Sw_x`</span>, <span class="sb">`Sw_y`</span>, <span class="sb">`Sw_xx`</span>, <span class="sb">`Sw_yy`</span>, <span class="sb">`Sw_xy`</span>, <span class="sb">`Sphixx`</span>, <span class="sb">`Sphixy`</span>, <span class="sb">`Sphiyx`</span>, <span class="sb">`Sphiyy`</span> become <span class="sb">`Sphix_x`</span>, <span class="sb">`Sphix_y`</span>, <span class="sb">`Sphiy_x`</span>, <span class="sb">`Sphiy_y`</span>, the functions at <span class="sb">`xi`</span> and <span class="sb">`eta`</span>, <span class="sb">`P_xi`</span> and <span class="sb">`P_eta`</span>, become <span class="sb">`Pxi`</span> and <span class="sb">`Peta`</span>, and their derivatives <span class="sb">`Px_xi`</span>, <span class="sb">`Pxx_xi`</span>, <span class="sb">`Px_eta`</span>, ... become <span class="sb">`Pxi_xi`</span>, <span class="sb">`Pxi_xixi`</span>, <span class="sb">`Peta_eta`</span>, ...; the quadrature weights <span class="sb">`wxi`</span> and <span class="sb">`weta`</span> keep their names. The same names as in the copies of these models in the tests of pyfe3d.
-<span class="k">-</span><span class="w"> </span><span class="sb">`tests/test_arc_length_fung_kaplan.py`</span>: both arc-length methods, with both convergence criteria, on the modal model of a low sinusoidal arch under a sinusoidal load of Fung and Kaplan (NACA TN 2840, 1952), harmonics 1 and 2: the symmetric path, their Eq. (23), through both limit points, whose loads are those of their Eq. (25) within a tolerance given by the step size, the two null loads and the bifurcation point of their Eq. (31), before the limit point only when <span class="sb">`lambda_1**2 &gt; 5.5`</span>, also at the default step sizes and <span class="sb">`relTOL = 1e-9`</span>; and the asymmetric path of an imperfect arch, whose extreme loads are those of their Eq. (15). The same arch with 40 BeamC elements is a test of <span class="sb">`pyfe3d.solver`</span>, <span class="sb">`tests/test_solver_arc_length_fung_kaplan.py`</span> of pyfe3d, whose arc-length methods reach the load factor 1.0 at the default tolerances only with the round-off floor of the convergence criteria, see above.
+<span class="k">-</span><span class="w"> </span>The partial derivatives of the Ritz models of the tests are named with an underscore introducing the derivative: <span class="sb">`vecfxi`</span>, <span class="sb">`vecfxixi`</span> of <span class="sb">`tests/ritz.py`</span> become <span class="sb">`vecf_xi`</span>, <span class="sb">`vecf_xixi`</span>; in <span class="sb">`tests/test_linear_buckling.py`</span> and <span class="sb">`tests/test_static_deflection.py`</span>, <span class="sb">`Swx`</span>, <span class="sb">`Swy`</span>, <span class="sb">`Swxx`</span>, <span class="sb">`Swyy`</span>, <span class="sb">`Swxy`</span> become <span class="sb">`Sw_x`</span>, <span class="sb">`Sw_y`</span>, <span class="sb">`Sw_xx`</span>, <span class="sb">`Sw_yy`</span>, <span class="sb">`Sw_xy`</span>, <span class="sb">`Sphixx`</span>, <span class="sb">`Sphixy`</span>, <span class="sb">`Sphiyx`</span>, <span class="sb">`Sphiyy`</span> become <span class="sb">`Sphix_x`</span>, <span class="sb">`Sphix_y`</span>, <span class="sb">`Sphiy_x`</span>, <span class="sb">`Sphiy_y`</span>, the functions at <span class="sb">`xi`</span> and <span class="sb">`eta`</span>, <span class="sb">`P_xi`</span> and <span class="sb">`P_eta`</span>, become <span class="sb">`Pxi`</span> and <span class="sb">`Peta`</span>, and their derivatives <span class="sb">`Px_xi`</span>, <span class="sb">`Pxx_xi`</span>, <span class="sb">`Px_eta`</span>, ... become <span class="sb">`Pxi_xi`</span>, <span class="sb">`Pxi_xixi`</span>, <span class="sb">`Peta_eta`</span>, ...; the quadrature weights <span class="sb">`wxi`</span> and <span class="sb">`weta`</span> keep their names. The same names as in the copies of these models in the tests of structfea.
+<span class="k">-</span><span class="w"> </span><span class="sb">`tests/test_arc_length_fung_kaplan.py`</span>: both arc-length methods, with both convergence criteria, on the modal model of a low sinusoidal arch under a sinusoidal load of Fung and Kaplan (NACA TN 2840, 1952), harmonics 1 and 2: the symmetric path, their Eq. (23), through both limit points, whose loads are those of their Eq. (25) within a tolerance given by the step size, the two null loads and the bifurcation point of their Eq. (31), before the limit point only when <span class="sb">`lambda_1**2 &gt; 5.5`</span>, also at the default step sizes and <span class="sb">`relTOL = 1e-9`</span>; and the asymmetric path of an imperfect arch, whose extreme loads are those of their Eq. (15). The same arch with 40 BeamC elements is a test of <span class="sb">`structfea.solver`</span>, <span class="sb">`tests/test_solver_arc_length_fung_kaplan.py`</span> of structfea, whose arc-length methods reach the load factor 1.0 at the default tolerances only with the round-off floor of the convergence criteria, see above.
 
 <span class="gu">## 0.8.0 (2026-10-14)</span>
 
